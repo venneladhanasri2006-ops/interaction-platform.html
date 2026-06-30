@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaction Platform</title>
+  <style>
+    :root {
+      --bg: #eef2ff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #6366f1;
+      --accent-dark: #4338ca;
+      --border: #c7d2fe;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background: radial-gradient(circle at top left, rgba(99, 102, 241, 0.18), transparent 30%),
+                  linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 30px 20px 50px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    header h1 {
+      margin-bottom: 12px;
+      font-size: clamp(2rem, 3vw, 3rem);
+    }
+
+    header p {
+      margin: 0 auto;
+      max-width: 700px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 25px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      color: var(--accent-dark);
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      background: #f8fafc;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 20px;
+      color: white;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), #4f46e5);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 30px rgba(99, 102, 241, 0.18);
+    }
+
+    .status {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      display: none;
+      font-weight: 600;
+    }
+
+    .status.success {
+      display: block;
+      background: rgba(22, 163, 74, 0.12);
+      color: var(--success);
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--error);
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: var(--accent-dark);
+      font-weight: 700;
+      border: 1px solid rgba(99, 102, 241, 0.18);
+    }
+
+    .feed {
+      display: grid;
+      gap: 18px;
+    }
+
+    .interaction {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+    }
+
+    .interaction h3 {
+      margin: 0;
+      color: var(--accent-dark);
+      font-size: 1.1rem;
+    }
+
+    .meta {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .message {
+      margin-top: 16px;
+      color: var(--text);
+      line-height: 1.75;
+      white-space: pre-line;
+    }
+
+    .empty {
+      padding: 24px;
+      border-radius: 20px;
+      text-align: center;
+      color: var(--muted);
+      background: #eef2ff;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Interaction Platform</h1>
+      <p>Submit topic-based interactions and view all messages stored via MongoDB or local fallback storage.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>New Interaction</h2>
+        <div class="stats">
+          <span class="badge" id="storageType">Storage: loading...</span>
+          <span class="badge" id="itemsCount">Items: 0</span>
+        </div>
+
+        <label for="author">Your name</label>
+        <input id="author" placeholder="Anonymous" />
+
+        <label for="title">Interaction title</label>
+        <input id="title" placeholder="What are you discussing?" />
+
+        <label for="message">Message</label>
+        <textarea id="message" placeholder="Write your interaction message here..."></textarea>
+
+        <button id="submitBtn" class="button">Submit Interaction</button>
+        <div id="status" class="status"></div>
+      </section>
+
+      <section class="card">
+        <h2>How it works</h2>
+        <p>When you submit an interaction, the browser sends the data to the Flask backend at <code>/api/interactions</code>. The backend tries MongoDB first, and if MongoDB is unavailable it stores interactions in <code>interactions.json</code> locally.</p>
+        <p>This page also displays the latest interaction messages in real time, so you can see the full list after publishing.</p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Interaction Feed</h2>
+      <div id="feed" class="feed"></div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
+    const feed = document.getElementById('feed');
+    const status = document.getElementById('status');
+    const storageType = document.getElementById('storageType');
+    const itemsCount = document.getElementById('itemsCount');
+    const authorInput = document.getElementById('author');
+    const titleInput = document.getElementById('title');
+    const messageInput = document.getElementById('message');
+    const submitBtn = document.getElementById('submitBtn');
+
+    async function loadInteractions() {
+      try {
+        const response = await fetch(`${API_BASE}/api/interactions`);
+        const data = await response.json();
+        const interactions = data.interactions || [];
+        storageType.textContent = 'Storage: ' + (data.storage || 'json');
+        itemsCount.textContent = 'Items: ' + interactions.length;
+
+        if (!interactions.length) {
+          feed.innerHTML = '<div class="empty">No interactions yet. Submit the first one!</div>';
+          return;
+        }
+
+        feed.innerHTML = interactions.map(item => `
+          <article class="interaction">
+            <h3>${escapeHtml(item.title || 'No title')}</h3>
+            <div class="meta">
+              <span>By ${escapeHtml(item.author || 'Anonymous')}</span>
+              <span>${new Date(item.created_at).toLocaleString() || ''}</span>
+            </div>
+            <div class="message">${escapeHtml(item.message)}</div>
+          </article>
+        `).join('');
+      } catch (error) {
+        feed.innerHTML = '<div class="empty">Unable to load interactions. Try again later.</div>';
+        console.error(error);
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    async function submitInteraction() {
+      const author = authorInput.value.trim();
+      const title = titleInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (!message) {
+        showStatus('Please enter a message before submitting.', true);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      showStatus('Sending interaction...', false);
+
+      try {
+        const response = await fetch('/api/interactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ author, title, message })
+        });
+        const data = await response.json();
+
+        if (data.success) {
+          showStatus(data.message || 'Interaction saved successfully!', false);
+          authorInput.value = '';
+          titleInput.value = '';
+          messageInput.value = '';
+          loadInteractions();
+        } else {
+          showStatus(data.error || 'Failed to save interaction.', true);
+        }
+      } catch (error) {
+        showStatus('Server error. Please try again later.', true);
+        console.error(error);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    function showStatus(text, isError) {
+      status.textContent = text;
+      status.className = 'status ' + (isError ? 'error' : 'success');
+    }
+
+    submitBtn.addEventListener('click', submitInteraction);
+    loadInteractions();
+  </script>
+</body>
+</html>
